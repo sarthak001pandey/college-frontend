@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Teacher Command Center</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .layout {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: rgba(10, 10, 15, 0.9);
+            border-right: var(--neon-border);
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-info {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--bg-panel);
+            border: 2px solid var(--secondary-neon);
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: var(--glow-secondary);
+        }
+
+        .nav-item {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            border-radius: var(--border-radius-sm);
+            transition: var(--transition-fast);
+            color: var(--text-muted);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 0, 60, 0.1);
+            color: var(--secondary-neon);
+            border-left: 3px solid var(--secondary-neon);
+            padding-left: 1.5rem;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .header-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            padding: 1.5rem;
+            text-align: center;
+            border-color: rgba(255, 0, 60, 0.3);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--secondary-neon);
+            margin: 0.5rem 0;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .view-section.active {
+            display: block;
+        }
+
+        /* Generic Table for Data Display */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        th {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--secondary-neon);
+            font-size: 0.85rem;
+        }
+        
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Modal Background */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            width: 90%;
+            max-width: 500px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="layout">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="user-info">
+                <div class="avatar">👨‍🏫</div>
+                <h3 id="teacherName">Teacher</h3>
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">CLASS COMMANDER</div>
+            </div>
+
+            <div class="nav-item active" onclick="switchView('dashboardView', this)">DASHBOARD</div>
+            <div class="nav-item" onclick="switchView('createMissionView', this)">CREATE MISSION</div>
+            <div class="nav-item" onclick="switchView('gradingView', this)">GRADING & INTEL</div>
+            <div class="nav-item" onclick="switchView('studentsView', this)">STUDENT ROSTER</div>
+            <div style="margin-top: auto;"></div>
+            <div class="nav-item" style="color: grey;" onclick="logout()">LOGOUT</div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Dashboard View -->
+            <div id="dashboardView" class="view-section active">
+                <h2 class="gradient-text" style="font-size: 2rem; margin-bottom: 2rem;">Command Overview</h2>
+                
+                <div class="header-stats">
+                    <div class="glass-panel stat-card">
+                        <div>Students</div>
+                        <div class="stat-value" id="statStudents">0</div>
+                    </div>
+                    <div class="glass-panel stat-card">
+                        <div>Total Missions</div>
+                        <div class="stat-value" id="statAssignments">0</div>
+                    </div>
+                    <div class="glass-panel stat-card">
+                        <div>Submissions</div>
+                        <div class="stat-value" id="statSubmissions">0</div>
+                    </div>
+                </div>
+
+                <div class="glass-panel" style="margin-top: 2rem;">
+                    <h3 style="color: var(--secondary-neon); margin-bottom: 1rem;">Recent Activity</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Mission</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentActivityBody">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Create Assignment View -->
+            <div id="createMissionView" class="view-section">
+                <h2 class="gradient-text" style="font-size: 2rem; margin-bottom: 2rem;">Initialize New Mission</h2>
+                <div class="glass-panel" style="max-width: 600px;">
+                    <form id="createAssignmentForm">
+                        <div class="input-group">
+                            <input type="text" id="assignTitle" class="input-control" required placeholder=" ">
+                            <label for="assignTitle">Mission Title</label>
+                        </div>
+                        <div class="input-group">
+                            <textarea id="assignDesc" class="input-control" required rows="4" placeholder=" "></textarea>
+                            <label for="assignDesc">Mission Objective (Description)</label>
+                        </div>
+                        <div class="input-group">
+                            <input type="date" id="assignDate" class="input-control" required placeholder=" ">
+                            <label for="assignDate">Deadline Date</label>
+                        </div>
+                        <div class="input-group">
+                            <input type="number" id="assignXP" class="input-control" required placeholder=" " value="50">
+                            <label for="assignXP">XP Reward</label>
+                        </div>
+                        <div class="input-group">
+                            <label style="position: static; margin-bottom: 0.5rem; display:block;">Attach Intel (File - Optional)</label>
+                            <input type="file" id="assignFile" class="input-control" accept=".pdf,.doc,.docx,.png,.jpg,.zip">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width:100%; border-color: var(--secondary-neon); color: var(--secondary-neon);">DEPLOY MISSION</button>
+                    </form>
+                    <div id="missionAlert" class="alert-box" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+
+            <!-- Grading View -->
+            <div id="gradingView" class="view-section">
+                <h2 class="gradient-text" style="font-size: 2rem; margin-bottom: 2rem;">Mission Submissions</h2>
+                <div class="input-group" style="max-width: 400px;">
+                    <select id="assignmentSelect" class="input-control" onchange="loadSubmissionsForAssignment()">
+                        <option value="">Select a Mission...</option>
+                    </select>
+                </div>
+                <div class="glass-panel" style="margin-top: 2rem;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student Rank</th>
+                                <th>File/Intel</th>
+                                <th>Status</th>
+                                <th>Score / XP</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="submissionsTableBody">
+                            <tr><td colspan="5" style="text-align:center;">Select a mission to view data.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Students Roster View -->
+            <div id="studentsView" class="view-section">
+                <h2 class="gradient-text" style="font-size: 2rem; margin-bottom: 2rem;">Student Roster</h2>
+                
+                <div class="glass-panel" style="margin-bottom: 2rem; padding: 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                    <div style="display: flex; flex-direction: column; min-width: 150px;">
+                        <label for="attendanceDate" style="color:var(--text-muted); font-size:0.8rem; margin-bottom:0.3rem;">Attendance Date</label>
+                        <input type="date" id="attendanceDate" class="form-input" style="padding: 0.5rem; background: rgba(0,0,0,0.5); color: white; border: 1px solid var(--secondary-neon); border-radius: var(--border-radius-sm);" required>
+                    </div>
+                    <div style="display: flex; flex-direction: column; min-width: 150px;">
+                        <label for="attendanceSemester" style="color:var(--text-muted); font-size:0.8rem; margin-bottom:0.3rem;">Semester</label>
+                        <input type="number" id="attendanceSemester" class="form-input" value="1" min="1" max="8" style="padding: 0.5rem; background: rgba(0,0,0,0.5); color: white; border: 1px solid var(--secondary-neon); border-radius: var(--border-radius-sm);" required>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Cadet Name</th>
+                                <th>Email</th>
+                                <th>Level</th>
+                                <th>Total XP</th>
+                                <th>Attendance Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Give Grade Modal -->
+    <div class="modal-overlay" id="gradeModalOverlay">
+        <div class="glass-panel modal-content" style="border-color: var(--secondary-neon);">
+            <h3 style="color: var(--secondary-neon); margin-bottom: 1rem;">EVALUATE SUBMISSION</h3>
+            <form id="gradeForm">
+                <input type="hidden" id="gradeSubmissionId">
+                <input type="hidden" id="gradeMaxXP">
+                
+                <div class="input-group">
+                    <input type="number" id="gradeScore" class="input-control" required placeholder=" " min="0" max="100">
+                    <label for="gradeScore">Score (0-100)</label>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="gradeXP" class="input-control" required placeholder=" ">
+                    <label for="gradeXP">XP to Award (Max: <span id="maxXPLabel">0</span>)</label>
+                </div>
+                <div class="input-group">
+                    <textarea id="gradeFeedback" class="input-control" rows="3" placeholder=" "></textarea>
+                    <label for="gradeFeedback">Feedback / Intel Notes</label>
+                </div>
+                
+                <div style="display:flex; gap:1rem;">
+                    <button type="submit" class="btn btn-primary" style="flex:1; border-color:var(--secondary-neon); color:var(--secondary-neon);">SUBMIT EVALUATION</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeGradeModal()">CANCEL</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="teacher.js"></script>
+</body>
+</html>

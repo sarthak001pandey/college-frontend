@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus EdTech | Level Up Your Learning</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .landing-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 450px;
+            z-index: 10;
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .brand-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .brand-header p {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            border-bottom: 2px solid transparent;
+        }
+
+        .auth-tab.active {
+            color: var(--primary-neon);
+            border-bottom: 2px solid var(--primary-neon);
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+        }
+
+        .auth-tab:hover:not(.active) {
+            color: var(--text-main);
+        }
+
+        .form-panel {
+            display: none;
+        }
+
+        .form-panel.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .role-option {
+            flex: 1;
+            text-align: center;
+            padding: 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .role-option.selected {
+            border-color: var(--primary-neon);
+            background: rgba(0, 240, 255, 0.1);
+            color: var(--primary-neon);
+        }
+
+        .alert-box {
+            padding: 1rem;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 1rem;
+            display: none;
+            font-weight: 600;
+        }
+
+        .alert-error {
+            background: rgba(255, 0, 60, 0.1);
+            border: 1px solid var(--secondary-neon);
+            color: var(--secondary-neon);
+        }
+
+        .alert-success {
+            background: rgba(0, 255, 115, 0.1);
+            border: 1px solid var(--level-green);
+            color: var(--level-green);
+        }
+
+        .forgot-link {
+            display: block;
+            text-align: right;
+            margin-top: 1rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: var(--transition-fast);
+        }
+
+        .forgot-link:hover {
+            color: var(--primary-neon);
+        }
+
+        /* Abstract Background Elements */
+        .bg-element {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 1;
+        }
+
+        .bg-1 {
+            width: 300px;
+            height: 300px;
+            background: rgba(0, 240, 255, 0.15);
+            top: -100px;
+            left: -100px;
+        }
+
+        .bg-2 {
+            width: 400px;
+            height: 400px;
+            background: rgba(185, 0, 255, 0.15);
+            bottom: -150px;
+            right: -100px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-element bg-1"></div>
+    <div class="bg-element bg-2"></div>
+
+    <div class="landing-container">
+        <div class="glass-panel auth-wrapper">
+            <div class="brand-header">
+                <h1 class="gradient-text">NEXUS SYSTEM</h1>
+                <p>Initialize your session</p>
+            </div>
+
+            <div id="authAlert" class="alert-box"></div>
+
+            <!-- Login / Register / Forgot Password Tabs -->
+            <div class="auth-tabs" id="authTabs">
+                <div class="auth-tab active" data-target="loginPanel">LOGIN</div>
+                <div class="auth-tab" data-target="registerPanel">REGISTER</div>
+            </div>
+
+            <!-- LOGIN PANEL -->
+            <div id="loginPanel" class="form-panel active">
+                <form id="loginForm">
+                    <div class="input-group">
+                        <input type="email" id="loginEmail" class="input-control" required placeholder=" ">
+                        <label for="loginEmail">Email Address</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="loginPassword" class="input-control" required placeholder=" ">
+                        <label for="loginPassword">Password</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">ACCESS UPLINK</button>
+                    <a href="#" class="forgot-link" onclick="toggleForgotPassword(true)">Forgot Password?</a>
+                </form>
+            </div>
+
+            <!-- REGISTER PANEL -->
+            <div id="registerPanel" class="form-panel">
+                <form id="registerForm">
+                    <div class="input-group">
+                        <input type="text" id="regName" class="input-control" required placeholder=" ">
+                        <label for="regName">Full Name</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="email" id="regEmail" class="input-control" required placeholder=" ">
+                        <label for="regEmail">Email Address</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="regPassword" class="input-control" required placeholder=" ">
+                        <label for="regPassword">Password</label>
+                    </div>
+
+                    <label
+                        style="display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-family: 'Orbitron'; font-size: 0.85rem;">SELECT
+                        ROLE</label>
+                    <div class="role-selector">
+                        <div class="role-option selected" data-value="student">STUDENT</div>
+                        <div class="role-option" data-value="teacher">TEACHER</div>
+                    </div>
+                    <input type="hidden" id="regRole" value="student">
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">INITIALIZE PROFILE</button>
+                </form>
+            </div>
+
+            <!-- FORGOT PASSWORD PANEL (Hidden by default) -->
+            <div id="forgotPanel" class="form-panel">
+                <h3 style="margin-bottom: 1rem; text-align: center; color: var(--primary-neon);">RESTORE ACCESS</h3>
+                <form id="forgotForm">
+                    <div class="input-group">
+                        <input type="email" id="forgotEmail" class="input-control" required placeholder=" ">
+                        <label for="forgotEmail">Email Address</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="newPassword" class="input-control" required placeholder=" ">
+                        <label for="newPassword">New Password</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">RESET
+                        KEY</button>
+                    <button type="button" class="btn btn-secondary" style="width: 100%;"
+                        onclick="toggleForgotPassword(false)">RETURN</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
