@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:5000/api';
+const API_URL = 'https://college-backend-5b6l.onrender.com/api';
 
 // ===== UI LOGIC FOR INDEX.HTML =====
 document.addEventListener('DOMContentLoaded', () => {
